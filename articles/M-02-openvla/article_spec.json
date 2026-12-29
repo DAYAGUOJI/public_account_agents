@@ -1,0 +1,279 @@
+{
+  "title": "7B 开源模型如何跑赢 55B 闭源基线？OpenVLA 通用机器人操作策略拆解",
+  "meta": {
+    "issue": "LITERATURE READING NOTE · M-02",
+    "date": "2026-12-25",
+    "style": "paper_reading"
+  },
+  "directInsert": false,
+  "blocks": [
+    {
+      "type": "hero",
+      "kicker": "LITERATURE READING NOTE · M-02",
+      "title": "7B 开源模型如何跑赢 55B 闭源基线？OpenVLA 通用机器人操作策略拆解",
+      "summary": "基于 97 万条跨构型真机轨迹预训练，7B 参数的 OpenVLA 在多机器人通用控制上超越 55B 闭源模型，并验证了单卡 LoRA 微调与 4-bit 量化部署边界。"
+    },
+    {
+      "type": "subtitle",
+      "text": "论文信息"
+    },
+    {
+      "type": "table",
+      "colWidths": [
+        "26%",
+        "74%"
+      ],
+      "headers": [
+        "项目",
+        "内容"
+      ],
+      "rows": [
+        [
+          "题目",
+          "OpenVLA: An Open-Source Vision-Language-Action Model"
+        ],
+        [
+          "期刊/会议",
+          "arXiv Preprint (arXiv:2406.09246v3)"
+        ],
+        [
+          "作者",
+          "Moo Jin Kim, Karl Pertsch, Siddharth Karamcheti, Ted Xiao, Ashwin Balakrishna, Suraj Nair, Rafael Rafailov, Ethan Foster, Grace Lam, Pannag Sanketi, Quan Vuong, Thomas Kollar, Benjamin Burchfiel, Russ Tedrake, Dorsa Sadigh, Sergey Levine, Percy Liang, Chelsea Finn"
+        ],
+        [
+          "关键词",
+          "Vision-language-action models / Generalist robot manipulation / Open X-Embodiment / Parameter-efficient fine-tuning"
+        ]
+      ]
+    },
+    {
+      "type": "annotation",
+      "text": "发表时间：2024-09-05；DOI：10.48550/arXiv.2406.09246；链接：https://arxiv.org/abs/2406.09246"
+    },
+    {
+      "type": "metricGrid",
+      "items": [
+        {
+          "value": "7B",
+          "label": "模型参数规模"
+        },
+        {
+          "value": "970k",
+          "label": "真机训练轨迹"
+        },
+        {
+          "value": "+16.5%",
+          "label": "相比 RT-2-X 提升"
+        },
+        {
+          "value": "7.0 GB",
+          "label": "int4 推理显存"
+        }
+      ]
+    },
+    {
+      "type": "sectionTitle",
+      "kicker": "PART 01",
+      "title": "介绍",
+      "summary": "这一部分回答论文为什么要做开源通用 VLA、希望解决什么核心问题，以及作者如何拆解评估任务。"
+    },
+    {
+      "type": "plainSection",
+      "title": "1.1 研究动机",
+      "body": [
+        "传统机器人操作策略受限于窄域训练分布，一旦物体初始位置偏移、桌面出现未见干扰物，或遇到全新自然语言指令，策略表现往往显著退化。",
+        "互联网规模预训练的视觉语言模型（VLM）拥有丰富的语义与视觉先验。以 RT-2 为代表的视觉-语言-动作模型（VLA）证明，将动作直接接入 VLM 微调，可有效提升跨场景与新目标的泛化能力。",
+        "然而既有主流 VLA 普遍闭源，外部研究者无法获知其训练配方与数据配比，也缺乏在自有机器人和消费级显卡上高效微调与部署 VLA 的实践准则。"
+      ]
+    },
+    {
+      "type": "plainSection",
+      "title": "1.2 研究目标",
+      "body": [
+        "构建并完全开源 7B 参数规模的通用机器人操作基础模型 OpenVLA，公开预训练检查点、数据策展配方，以及支持从单卡微调扩展至多节点训练的 PyTorch 代码库。",
+        "在多机器人开箱即用控制上建立新的开源技术基线，并系统验证低秩适配（LoRA）参数高效微调与低比特量化推理在真机任务上的可行性。"
+      ]
+    },
+    {
+      "type": "plainSection",
+      "title": "1.3 研究任务",
+      "body": [
+        "基于融合 DINOv2 与 SigLIP 双视觉骨干的 Prismatic-7B 底座，从 Open X-Embodiment 数据集中筛选并重平衡 97 万条真机操作轨迹进行端到端动作预测训练。",
+        "在 WidowX（17 项任务、170 次试验）和 Google Robot（12 项任务、60 次试验）共 29 项涵盖视觉、运动、物理与语义泛化的真机任务上，对比 RT-1-X、RT-2-X（55B）与 Octo。",
+        "在 Franka-Tabletop 与 Franka-DROID 共 7 项真机任务（及 LIBERO 仿真基准）上检验少量演示微调效果，并评估不同参数高效微调策略与 int8 / int4 量化推理对显存、控制频率和成功率的影响。"
+      ]
+    },
+    {
+      "type": "sectionTitle",
+      "kicker": "PART 02",
+      "title": "相关研究",
+      "summary": "梳理论文所在的视觉语言底座、跨构型通用策略与端到端 VLA 研究脉络。"
+    },
+    {
+      "type": "plainSection",
+      "title": "2.1 视觉语言底座与跨构型策略",
+      "body": [
+        "近期开源视觉语言模型普遍将预训练视觉图像块投影至语言模型输入空间。其中 Prismatic 框架将擅长低层空间几何定位的 DINOv2 与擅长高层语义对齐的 SigLIP 双视觉特征拼接，明显增强了空间推理能力。",
+        "依托 Open X-Embodiment 等跨构型数据集，Octo 等通用机器人策略实现了多构型控制与微调，但通常将预训练组件与从零初始化的模块拼装训练，未能直接复用完整 VLM 在互联网图文上对齐的端到端表征。"
+      ]
+    },
+    {
+      "type": "plainSection",
+      "title": "2.2 端到端 VLA 的开源缺口",
+      "body": [
+        "RT-2-X 虽然在跨构型数据上训练了 55B 参数策略，但模型与训练细节均未公开，也未探讨面向新机器人设置的参数高效微调与消费级显卡量化部署。OpenVLA 正是围绕强底座、数据策展、高效适配与全面开源四个缺口展开。"
+      ]
+    },
+    {
+      "type": "sectionTitle",
+      "kicker": "PART 03",
+      "title": "研究方法",
+      "summary": "拆解 OpenVLA 的双视觉编码架构、分位数动作离散化方案与关键训练规律。"
+    },
+    {
+      "type": "plainSection",
+      "title": "3.1 模型架构与分位数动作离散化",
+      "body": [
+        "OpenVLA 由三部分组成：约 600M 参数的双视觉编码器（并行提取 224×224 图像的 DINOv2 与 SigLIP 特征并在通道维拼接）、2 层 MLP 投影器，以及 Llama 2 7B 语言模型骨干，接收视觉 token 与自然语言指令，自回归输出 7 维末端控制动作。",
+        "连续动作的每个维度独立离散化为 256 个均匀区间。为避免极端异常值拉宽区间而稀释控制有效分辨率，论文按训练数据第 1 至第 99 百分位数划定边界，并用动作 token 覆盖 Llama 2 词表中频率最低的最后 256 个 token，仅在动作 token 上计算交叉熵损失。"
+      ]
+    },
+    {
+      "type": "plainSection",
+      "title": "3.2 数据策展与三项关键训练规律",
+      "body": [
+        "在 BridgeData V2 先导消融中，作者总结出三点不同于常规 VLM 训练的关键规律：一是必须联合微调视觉编码器以捕捉精细空间几何线索，冻结视觉层会导致真机性能明显下降；二是 384×384 输入相比 224×224 耗时增加约 3 倍却无性能提升；三是 VLA 须持续迭代至动作 token 预测准确率超过 95%，完整训练跨越 27 个 epoch，远多于常规 VLM 的 1 至 2 轮。",
+        "预训练数据从超 200 万条原始轨迹中筛选含第三人称视角且采用单臂末端控制的子集，参考 Octo 启发式权重平衡多样性（训练后三分之一阶段移除拟合率偏低的 DROID 子集），最终在 97 万条轨迹上使用 64 张 A100 GPU、2048 批大小与 2e-5 固定学习率训练 14 天（共 21,500 A100 小时）。"
+      ]
+    },
+    {
+      "type": "image",
+      "alt": "FIG_01 图片占位",
+      "caption": "* FIG_01：OpenVLA 三段式模型架构：融合 DINOv2 与 SigLIP 的双视觉编码器、MLP 投影器与 Llama 2 7B 语言模型骨干。素材：论文 Figure 2，第 4 页。请在公众号编辑器中手动替换。"
+    },
+    {
+      "type": "sectionTitle",
+      "kicker": "PART 04",
+      "title": "研究应用与实践",
+      "summary": "说明多机器人开箱即用评测、新场景微调与量化部署结论，并保留方法边界。"
+    },
+    {
+      "type": "plainSection",
+      "title": "4.1 多机器人开箱控制与新任务微调",
+      "body": [
+        "在 WidowX 与 Google Robot 共 29 项真机评估中，7B 参数的 OpenVLA 综合平均绝对成功率比 55B 闭源模型 RT-2-X 高出 16.5%，并大幅领先于 RT-1-X 与开源策略 Octo，在多干扰物抑制、空间关系理解与精细姿态对齐上表现突出。",
+        "在 Franka-Tabletop（5Hz）与 Franka-DROID（15Hz）共 7 项新任务微调（10–150 条演示）中，OpenVLA 分别取得 67.9% 与 63.3% 的最高综合成功率；在 LIBERO 四套仿真基准中亦以 76.5% 平均成功率优于 Octo（75.1%）与 Diffusion Policy（72.4%）。"
+      ]
+    },
+    {
+      "type": "image",
+      "alt": "FIG_02 图片占位",
+      "caption": "* FIG_02：WidowX（BridgeData V2）与 Google Robot 多维度开箱即用真机成功率对比。素材：论文 Figure 3 与 Figure 4，第 7–8 页。请在公众号编辑器中手动替换。"
+    },
+    {
+      "type": "insightCards",
+      "items": [
+        {
+          "title": "开箱即用：整体超越 55B 基线，但开放互联网语义仍有差距",
+          "body": "在视觉、运动与物理泛化维度上 OpenVLA 表现更优；但在考察未见互联网概念与图标的语义泛化子项上，结合了互联网图文数据联合共训的 55B RT-2-X 仍占优势。"
+        },
+        {
+          "title": "迁移微调：多物体语言接地占优，窄域精细动作仍看扩散策略",
+          "body": "从零训练的 Diffusion Policy 凭借动作分块与平滑轨迹，在倾倒玉米、翻转锅具等单一精细任务上更强；而在含多干扰物且需语言指令接地的任务中，OpenVLA 微调显著领先。"
+        },
+        {
+          "title": "参数高效微调：LoRA 仅训 1.4% 参数即可单卡逼近全量微调",
+          "body": "LoRA（rank=32）仅更新 97.6M 参数即取得 68.2% 真机成功率（全量微调为 69.7%），将算力门槛从 8 张 A100 降至单张 A100（10–15 小时完成），算力开销降低约 8 倍。"
+        },
+        {
+          "title": "量化部署：int4 显存降至 7.0 GB 且不损真机成功率",
+          "body": "在 8 项 Bridge 真机评测中，int4 量化将显存从 16.8 GB 压至 7.0 GB，成功率达 71.9%（与 bfloat16 的 71.3% 持平）；而 int8 因底层算子降速至 1.2Hz 导致动态抓取成功率跌至 58.1%。"
+        }
+      ]
+    },
+    {
+      "type": "subtitle",
+      "text": "微调与量化部署核心指标对比"
+    },
+    {
+      "type": "table",
+      "colWidths": [
+        "37%",
+        "34%",
+        "29%"
+      ],
+      "headers": [
+        "方案",
+        "参数 / 显存",
+        "真机成功率"
+      ],
+      "rows": [
+        [
+          "全量微调 (Franka)",
+          "7.2B / 163.3 GB*",
+          "69.7 ± 7.2%"
+        ],
+        [
+          "冻结视觉层 (Franka)",
+          "6.8B / 156.2 GB*",
+          "47.0 ± 6.9%"
+        ],
+        [
+          "LoRA r=32 (Franka)",
+          "97.6M / 59.7 GB",
+          "68.2 ± 7.5%"
+        ],
+        [
+          "bfloat16 (Bridge)",
+          "推理 16.8 GB",
+          "71.3 ± 4.8%"
+        ],
+        [
+          "int8 量化 (Bridge)",
+          "推理 10.2 GB",
+          "58.1 ± 5.1%"
+        ],
+        [
+          "int4 量化 (Bridge)",
+          "推理 7.0 GB",
+          "71.9 ± 4.7%"
+        ]
+      ]
+    },
+    {
+      "type": "annotation",
+      "text": "* 注：数据源自论文 Table 1（Franka 33 次试验，批大小 16，* 为双卡 FSDP 分片显存总和，采用同配比 7.2B SigLIP-only 预训练变体）与 Table 2（Bridge 8 项任务各 80 次试验）。"
+    },
+    {
+      "type": "plainSection",
+      "title": "4.2 实践启示与研究局限",
+      "body": [
+        "在系统落地层面，OpenVLA 证明开源 7B 模型配合 LoRA 与 4-bit 量化（或论文提供的远程流式推理服务），已可在单张消费级显卡（如 RTX 4090 约 6Hz）上完成桌面级多目标指令操作适配。",
+        "但论文也明确指出了四项边界：当前仅支持单张第三人称相机图像，尚未融合腕部多视角、本体感知状态与历史观测序列；未引入动作分块或推测解码前，推理频率尚无法满足 ALOHA 等 >50Hz 高频双臂灵巧任务；高接触任务成功率仍未突破 90%；动作微调与互联网图文联合共训的数据配比仍有待探索。"
+      ]
+    },
+    {
+      "type": "image",
+      "alt": "FIG_03 图片占位",
+      "caption": "* FIG_03：Franka-Tabletop 与 Franka-DROID 新构型及多目标语言接地任务微调表现对比。素材：论文 Figure 5，第 9 页。请在公众号编辑器中手动替换。"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "editorNote",
+      "label": "PUBLISH CHECK",
+      "body": [
+        "确认本期笔记编号（暂标 M-02）与正式发布栏目名称",
+        "输入 PDF 为 arXiv:2406.09246v3（2024-09-05），如需补充正式会议（CoRL 2024）录用信息请人工更新",
+        "核对全部 18 位作者署名与提炼关键词",
+        "保留客观对比边界：Google Robot 语义泛化子项上 RT-2-X 仍占优，窄域单任务精细动作上 Diffusion Policy 仍具优势",
+        "FIG_01、FIG_02、FIG_03 发布前须用论文对应高清原图手动替换，正式发布前删除本检查框并在公众号后台开启手机端预览"
+      ]
+    },
+    {
+      "type": "annotation",
+      "text": "* 本文由论文读书笔记固定框架生成初稿，正式发布前需人工预览和事实核对。"
+    }
+  ]
+}

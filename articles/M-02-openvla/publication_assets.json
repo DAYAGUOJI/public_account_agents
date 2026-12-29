@@ -1,0 +1,20 @@
+{
+  "articleId": "M-02-openvla",
+  "publicationTitle": "7B 开源模型如何跑赢 55B 闭源基线？OpenVLA 通用机器人操作策略拆解",
+  "cover": {
+    "useCase": "ads-marketing",
+    "aspectRatio": "2.35:1",
+    "textInImage": false,
+    "brief": "以清爽克制的学术编辑部风格横向展现“视觉图像与语言指令融合并转化为机械臂末端精确操作动作”的过程，呼应开源通用视觉-语言-动作基础模型主题。",
+    "prompt": "Create an ultra-wide 2.35:1 editorial cover illustration for a robotics research public-account article about an open-source vision-language-action model for generalist robot manipulation. Show a clean left-to-right visual narrative on a soft cool-white studio surface: on the left, subtle floating geometric camera-frame planes and abstract token blocks representing visual perception and natural language cues; in the center, a translucent glass-and-graphite neural prism converged by a single crisp Apple Blue (#0A84FF) light ribbon; on the right, a modern minimalist tabletop 7-DoF robotic arm gently picking and placing everyday tabletop objects with clean spatial trajectory arcs. Academic industrial design aesthetic, matte white and anodized aluminum materials, crisp softbox studio lighting, generous negative space, clear readability as a mobile thumbnail. Strictly no text, no letters, no numbers, no logos, no watermarks, no neon purple gradients, no sci-fi humanoid faces, no clutter.",
+    "avoid": [
+      "文字、字母或数字",
+      "Logo 或水印",
+      "AI 霓虹紫渐变",
+      "科幻人形机器人特写",
+      "未来城市背景",
+      "杂乱小图标"
+    ],
+    "outputPath": "assets/cover-wechat-landscape.png"
+  }
+}

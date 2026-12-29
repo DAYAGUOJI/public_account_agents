@@ -33,46 +33,46 @@ function inlineFormat(value) {
 function paragraph(block) {
   return lines(block.text || block.body)
     .map(
-      (text) => `
-<p style="margin: 14px 8px; padding: 0; font-size: 14px; line-height: 1.85; letter-spacing: 0.3px; opacity: 0.82; text-align: justify; font-family: ${FONT};">
-  ${inlineFormat(text)}
-</p>`
+      (text) =>
+        `<p style="margin: 14px 8px; padding: 0; font-size: 14px; line-height: 1.85; letter-spacing: 0.3px; opacity: 0.82; text-align: justify; word-break: break-word; overflow-wrap: break-word; font-family: ${FONT};">${inlineFormat(text)}</p>`
     )
-    .join("\n");
+    .join("");
 }
 
 function hero(block, spec) {
   const title = block.title || spec.title || "";
   const kicker = block.kicker || spec.meta?.issue || "";
   const summary = block.summary || block.body || "";
-  return `
-<section style="box-sizing: border-box; margin: 8px 8px 28px 8px; padding: 30px 24px; border-radius: 20px; border: 1px solid rgba(128, 128, 128, 0.15); background-color: rgba(128, 128, 128, 0.055); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.02); font-family: ${FONT};">
-  ${kicker ? `<p style="margin: 0 0 12px 0; font-size: 12px; line-height: 1.4; letter-spacing: 1px; opacity: 0.55; font-family: ${MONO};">${escapeHtml(kicker)}</p>` : ""}
-  <h1 style="margin: 0; padding: 0; font-size: 22px; line-height: 1.35; font-weight: 700; letter-spacing: 0.3px; opacity: 0.92;">${escapeHtml(title)}</h1>
-  ${summary ? `<p style="margin: 16px 0 0 0; padding: 0; font-size: 14px; line-height: 1.8; letter-spacing: 0.3px; opacity: 0.68; text-align: justify;">${inlineFormat(summary)}</p>` : ""}
-</section>`;
+  return [
+    `<section style="box-sizing: border-box; margin: 8px 8px 28px 8px; padding: 30px 24px; border-radius: 20px; border: 1px solid rgba(128, 128, 128, 0.15); background-color: rgba(128, 128, 128, 0.055); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.02); font-family: ${FONT};">`,
+    kicker ? `<p style="margin: 0 0 12px 0; font-size: 12px; line-height: 1.4; letter-spacing: 1px; opacity: 0.55; font-family: ${MONO};">${escapeHtml(kicker)}</p>` : "",
+    `<h1 style="margin: 0; padding: 0; font-size: 22px; line-height: 1.35; font-weight: 700; letter-spacing: 0.3px; opacity: 0.92;">${escapeHtml(title)}</h1>`,
+    summary ? `<p style="margin: 16px 0 0 0; padding: 0; font-size: 14px; line-height: 1.8; letter-spacing: 0.3px; opacity: 0.68; text-align: justify;">${inlineFormat(summary)}</p>` : "",
+    `</section>`,
+  ].join("");
 }
 
 function subtitle(block) {
-  return `
-<p><br></p>
-<section style="box-sizing: border-box; margin: 32px 8px 16px 8px; text-align: left;">
-  <h3 style="margin: 0; padding: 0; font-size: 14px; font-weight: 600; font-family: ${FONT}; opacity: 0.9; letter-spacing: 0.5px; line-height: 1.5; display: flex; align-items: center;">
-    <span style="box-sizing: border-box; display: inline-block; flex-shrink: 0; width: 14px; height: 14px; padding: 2px; border: 1.5px solid rgba(128, 128, 128, 0.35); border-radius: 50%; background-color: rgba(128, 128, 128, 0.65); background-clip: content-box; margin-right: 10px; font-size: 14px; line-height: 1;">&#8203;</span>
-    <span>${escapeHtml(block.text || block.title)}</span>
-  </h3>
-</section>`;
+  return [
+    `<section style="box-sizing: border-box; margin: 26px 8px 12px 8px; text-align: left;">`,
+    `<h3 style="margin: 0; padding: 0; font-size: 14px; font-weight: 600; font-family: ${FONT}; opacity: 0.9; letter-spacing: 0.5px; line-height: 1.5; display: flex; align-items: center;">`,
+    `<span style="box-sizing: border-box; display: inline-block; flex-shrink: 0; width: 14px; height: 14px; padding: 2px; border: 1.5px solid rgba(128, 128, 128, 0.35); border-radius: 50%; background-color: rgba(128, 128, 128, 0.65); background-clip: content-box; margin-right: 10px; font-size: 14px; line-height: 1;">&#8203;</span>`,
+    `<span>${escapeHtml(block.text || block.title)}</span>`,
+    `</h3>`,
+    `</section>`,
+  ].join("");
 }
 
 function card(block) {
   const body = lines(block.body || block.text)
-    .map((text) => `<p style="margin: 8px 0 0 0; padding: 0; font-size: 14px; opacity: 0.75; line-height: 1.8; letter-spacing: 0.5px; text-align: justify;">${inlineFormat(text)}</p>`)
+    .map((text) => `<p style="margin: 8px 0 0 0; padding: 0; font-size: 14px; opacity: 0.75; line-height: 1.8; letter-spacing: 0.5px; text-align: justify; word-break: break-word; overflow-wrap: break-word;">${inlineFormat(text)}</p>`)
     .join("");
-  return `
-<section style="box-sizing: border-box; margin: 24px 8px; padding: 28px 24px; background-color: rgba(128, 128, 128, 0.06); border-radius: 20px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.02); border: 1px solid rgba(128, 128, 128, 0.15); font-family: ${FONT}; text-align: left; line-height: 1.6;">
-  ${block.title ? `<h2 style="margin: 0 0 12px 0; padding: 0; font-size: 14px; font-weight: 600; opacity: 0.9; letter-spacing: 0.5px;">${escapeHtml(block.title)}</h2>` : ""}
-  ${body}
-</section>`;
+  return [
+    `<section style="box-sizing: border-box; margin: 20px 8px; padding: 24px 22px; background-color: rgba(128, 128, 128, 0.06); border-radius: 20px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.02); border: 1px solid rgba(128, 128, 128, 0.15); font-family: ${FONT}; text-align: left; line-height: 1.6;">`,
+    block.title ? `<h2 style="margin: 0 0 10px 0; padding: 0; font-size: 14px; font-weight: 600; opacity: 0.9; letter-spacing: 0.5px;">${escapeHtml(block.title)}</h2>` : "",
+    body,
+    `</section>`,
+  ].join("");
 }
 
 function plainSection(block) {
@@ -82,106 +82,127 @@ function plainSection(block) {
   const heading = match ? match[2] : title;
   const body = lines(block.body || block.text)
     .map(
-      (text) => `<p style="margin: 14px 0 0 0; padding: 0; font-size: 14px; opacity: 0.82; line-height: 1.85; letter-spacing: 0.3px; text-align: justify;">${inlineFormat(text)}</p>`
+      (text) => `<p style="margin: 12px 0 0 0; padding: 0; font-size: 14px; opacity: 0.82; line-height: 1.85; letter-spacing: 0.3px; text-align: justify; word-break: break-word; overflow-wrap: break-word;">${inlineFormat(text)}</p>`
     )
     .join("");
-  return `
-<section style="box-sizing: border-box; margin: 30px 8px 20px 8px; font-family: ${FONT}; text-align: left;">
-  ${
-    heading
-      ? `<section style="box-sizing: border-box; display: flex; align-items: baseline; gap: 12px; margin: 0 0 12px 0;">
-    ${number ? `<span style="display: inline-block; flex-shrink: 0; font-size: 30px; line-height: 1; font-weight: 800; letter-spacing: -0.8px; color: ${APPLE_BLUE};">${escapeHtml(number)}</span>` : ""}
-    <h3 style="margin: 0; padding: 0; font-size: 15px; line-height: 1.5; font-weight: 700; letter-spacing: 0.2px; opacity: 0.92;">${escapeHtml(heading)}</h3>
-  </section>`
-      : ""
-  }
-  ${body}
-</section>`;
+  const headerHtml = heading
+    ? [
+        `<section style="box-sizing: border-box; display: flex; align-items: baseline; margin: 0 0 10px 0;">`,
+        number ? `<span style="display: inline-block; flex-shrink: 0; margin-right: 10px; font-family: ${MONO}; font-size: 16px; line-height: 1.4; font-weight: 800; letter-spacing: -0.3px; color: ${APPLE_BLUE};">${escapeHtml(number)}</span>` : "",
+        `<h3 style="margin: 0; padding: 0; font-size: 16px; line-height: 1.45; font-weight: 700; letter-spacing: 0.2px; opacity: 0.92; font-family: ${FONT};">${escapeHtml(heading)}</h3>`,
+        `</section>`,
+      ].join("")
+    : "";
+  return `<section style="box-sizing: border-box; margin: 24px 8px 18px 8px; font-family: ${FONT}; text-align: left;">${headerHtml}${body}</section>`;
 }
 
 function editorNote(block) {
   const label = block.label || "EDITOR'S NOTE";
   const body = lines(block.body || block.text)
-    .map((text) => `<p style="margin: 8px 0 0 0; padding: 0; font-size: 14px; opacity: 0.8; line-height: 1.7; letter-spacing: 0.5px; text-align: justify;">${inlineFormat(text)}</p>`)
+    .map((text) => `<p style="margin: 8px 0 0 0; padding: 0; font-size: 14px; opacity: 0.8; line-height: 1.7; letter-spacing: 0.5px; text-align: justify; word-break: break-word; overflow-wrap: break-word;">${inlineFormat(text)}</p>`)
     .join("");
-  return `
-<section style="box-sizing: border-box; margin: 24px 8px; padding: 16px 20px; background-color: rgba(128, 128, 128, 0.04); border: 1px dashed rgba(128, 128, 128, 0.2); border-left: 4px solid rgba(128, 128, 128, 0.4); border-radius: 8px; font-family: ${FONT}; text-align: left; line-height: 1.6;">
-  <div style="margin-bottom: 8px; display: flex; align-items: center;">
-    <span style="font-family: ${MONO}; font-size: 14px; font-weight: 600; opacity: 0.6; letter-spacing: 1px;">&gt; ${escapeHtml(label)}</span>
-  </div>
-  ${body}
-</section>`;
+  return [
+    `<section style="box-sizing: border-box; margin: 22px 8px; padding: 16px 20px; background-color: rgba(128, 128, 128, 0.04); border: 1px dashed rgba(128, 128, 128, 0.2); border-left: 4px solid rgba(128, 128, 128, 0.4); border-radius: 8px; font-family: ${FONT}; text-align: left; line-height: 1.6;">`,
+    `<div style="margin-bottom: 8px; display: flex; align-items: center;"><span style="font-family: ${MONO}; font-size: 14px; font-weight: 600; opacity: 0.6; letter-spacing: 1px;">&gt; ${escapeHtml(label)}</span></div>`,
+    body,
+    `</section>`,
+  ].join("");
 }
 
 function sectionTitle(block) {
-  const kicker = block.kicker || "";
+  const rawNum = String(block.number ?? block.num ?? block.kicker ?? "").trim();
+  const numMatch = rawNum.match(/(\d+)/);
+  const num = numMatch ? numMatch[1].padStart(2, "0") : rawNum;
   const title = block.title || block.text || "";
   const summary = block.summary || block.body || "";
-  const divider = block.dividerBefore
-    ? `<section style="box-sizing: border-box; margin: 38px 8px 32px 8px; height: 1px; background-color: rgba(128, 128, 128, 0.15); font-size: 0; line-height: 0;">&#8203;</section>`
+  const topRow = num
+    ? [
+        `<section style="box-sizing: border-box; display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 2px 0;">`,
+        `<span style="font-size: 44px; line-height: 1.2; font-weight: 800; letter-spacing: -2px; color: rgba(10, 132, 255, 0.20);">${escapeHtml(num)}</span>`,
+        `<span style="font-size: 12px; line-height: 1.3; font-weight: 700; opacity: 0.20;">//</span>`,
+        `</section>`,
+      ].join("")
     : "";
-  return `
-<p><br></p>
-${divider}
-<section style="box-sizing: border-box; margin: 34px 8px 22px 8px; padding: 0 0 2px 0; font-family: ${FONT}; text-align: left;">
-  ${kicker ? `<p style="display: inline-block; margin: 0 0 16px 0; padding: 10px 18px; border-radius: 18px; background-color: ${APPLE_BLUE}; font-size: 32px; line-height: 1.15; font-weight: 800; letter-spacing: 0; color: #ffffff; font-family: ${FONT};">${escapeHtml(kicker)}</p>` : ""}
-  <h2 style="margin: 0; padding: 0; font-size: 32px; line-height: 1.18; font-weight: 800; letter-spacing: 0; color: ${APPLE_BLUE};">${escapeHtml(title)}</h2>
-  ${summary ? `<p style="margin: 10px 0 0 0; padding: 0; font-size: 13px; line-height: 1.75; letter-spacing: 0.3px; opacity: 0.62; text-align: justify;">${inlineFormat(summary)}</p>` : ""}
-</section>`;
+  const ruleMargin = summary ? "10px 0 9px 0" : "10px 0 0 0";
+  const bottomBorder = summary ? " border-bottom: 1px solid rgba(128, 128, 128, 0.15);" : "";
+  const containerPadding = summary ? "2px 2px 14px 2px" : "2px 2px 0 2px";
+  return [
+    `<p><br></p>`,
+    `<section style="box-sizing: border-box; margin: 26px 8px 18px 8px; padding: ${containerPadding};${bottomBorder} font-family: ${FONT}; line-height: 1.6; text-align: left;">`,
+    topRow,
+    `<h2 style="margin: 0; padding: 0; font-size: 22px; line-height: 1.35; font-weight: 800; letter-spacing: 0; opacity: 0.94; font-family: ${FONT};">${escapeHtml(title)}</h2>`,
+    `<section style="box-sizing: border-box; display: flex; align-items: center; margin: ${ruleMargin};">`,
+    `<section style="width: 32px; height: 2px; border-radius: 1px; background-color: ${APPLE_BLUE}; overflow: hidden;"></section>`,
+    `<section style="flex: 1; height: 1px; background-color: rgba(128, 128, 128, 0.16); overflow: hidden;"></section>`,
+    `</section>`,
+    summary ? `<p style="margin: 0; padding: 0; font-size: 13px; line-height: 1.74; letter-spacing: 0.25px; opacity: 0.62; text-align: justify; font-family: ${FONT};">${inlineFormat(summary)}</p>` : "",
+    `</section>`,
+  ].join("");
 }
 
 function insightCards(block) {
   const items = block.items || [];
   const isFilled = block.variant === "filled";
   const itemHtml = items
-    .map((item) => `
-  <section style="box-sizing: border-box; margin: ${isFilled ? "10px 0" : "16px 0"}; padding: ${isFilled ? "16px 18px" : "0"}; border-radius: ${isFilled ? "10px" : "0"}; border: ${isFilled ? "1px solid rgba(128, 128, 128, 0.14)" : "none"}; background-color: ${isFilled ? "rgba(128, 128, 128, 0.045)" : "transparent"}; font-family: ${FONT}; text-align: left;">
-    ${item.kicker ? `<p style="margin: 0 0 6px 0; padding: 0; font-family: ${MONO}; font-size: 11px; line-height: 1.4; letter-spacing: 1px; opacity: 0.45;">${escapeHtml(item.kicker)}</p>` : ""}
-    <h3 style="margin: 0; padding: 0; font-size: 15px; line-height: 1.45; font-weight: 700; letter-spacing: 0.2px; opacity: 0.9;">${escapeHtml(item.title)}</h3>
-    <p style="margin: 8px 0 0 0; padding: 0; font-size: 13px; line-height: 1.75; letter-spacing: 0.3px; opacity: 0.74; text-align: justify;">${inlineFormat(item.body || item.text)}</p>
-  </section>`)
+    .map((item) =>
+      [
+        `<section style="box-sizing: border-box; margin: ${isFilled ? "10px 0" : "16px 0"}; padding: ${isFilled ? "16px 18px" : "0"}; border-radius: ${isFilled ? "10px" : "0"}; border: ${isFilled ? "1px solid rgba(128, 128, 128, 0.14)" : "none"}; background-color: ${isFilled ? "rgba(128, 128, 128, 0.045)" : "transparent"}; font-family: ${FONT}; text-align: left;">`,
+        item.kicker ? `<p style="margin: 0 0 6px 0; padding: 0; font-family: ${MONO}; font-size: 11px; line-height: 1.4; letter-spacing: 1px; opacity: 0.45;">${escapeHtml(item.kicker)}</p>` : "",
+        `<h3 style="margin: 0; padding: 0; font-size: 15px; line-height: 1.45; font-weight: 700; letter-spacing: 0.2px; opacity: 0.9;">${escapeHtml(item.title)}</h3>`,
+        `<p style="margin: 8px 0 0 0; padding: 0; font-size: 14px; line-height: 1.8; letter-spacing: 0.3px; opacity: 0.78; text-align: justify; word-break: break-word; overflow-wrap: break-word;">${inlineFormat(item.body || item.text)}</p>`,
+        `</section>`,
+      ].join("")
+    )
     .join("");
-  return `
-<section style="box-sizing: border-box; margin: 20px 8px; font-family: ${FONT};">
-${itemHtml}
-</section>`;
+  return `<section style="box-sizing: border-box; margin: 20px 8px; font-family: ${FONT};">${itemHtml}</section>`;
 }
 
 function metricGrid(block) {
   const items = block.items || [];
-  const itemHtml = items
-    .map((item) => {
-      return `
-  <section style="box-sizing: border-box; display: inline-block; vertical-align: top; width: 48%; min-height: 132px; margin: 1%; padding: 22px 12px; border-radius: 12px; border: 1px solid rgba(128, 128, 128, 0.16); background-color: rgba(128, 128, 128, 0.018); text-align: center; font-family: ${FONT};">
-    <p style="margin: 0; padding: 0; font-size: 32px; line-height: 1.15; font-weight: 800; letter-spacing: 0.2px; opacity: 0.9;">${escapeHtml(item.value)}</p>
-    <p style="margin: 12px 0 0 0; padding: 0; font-size: 13px; line-height: 1.55; font-weight: 600; opacity: 0.64;">${escapeHtml(item.label)}</p>
-    ${item.change ? `<p style="margin: 10px 0 0 0; padding: 0; font-size: 12px; line-height: 1.4; font-weight: 700; opacity: 0.62;">${escapeHtml(item.change)}</p>` : ""}
-  </section>`;
-    })
-    .join("");
-  return `
-<section style="box-sizing: border-box; margin: 18px 6px 24px 6px; font-size: 0;">
-${itemHtml}
-</section>`;
+  const rows = [];
+  for (let i = 0; i < items.length; i += 2) {
+    const pair = items.slice(i, i + 2);
+    const isLastRow = i + 2 >= items.length;
+    const cardsHtml = pair
+      .map((item, idx) => {
+        const widthCss = pair.length === 1 ? "width: 100%;" : `width: 49%; margin-right: ${idx === 0 ? "2%" : "0"};`;
+        return [
+          `<section style="box-sizing: border-box; ${widthCss} padding: 18px 10px; border-radius: 12px; border: 1px solid rgba(128, 128, 128, 0.16); background-color: rgba(128, 128, 128, 0.025); text-align: center; font-family: ${FONT};">`,
+          `<p style="margin: 0; padding: 0; font-size: 26px; line-height: 1.2; font-weight: 800; letter-spacing: -0.2px; opacity: 0.92;">${escapeHtml(item.value)}</p>`,
+          `<p style="margin: 8px 0 0 0; padding: 0; font-size: 12px; line-height: 1.5; font-weight: 600; opacity: 0.64;">${escapeHtml(item.label)}</p>`,
+          item.change ? `<p style="margin: 6px 0 0 0; padding: 0; font-size: 11px; line-height: 1.4; font-weight: 600; opacity: 0.56;">${escapeHtml(item.change)}</p>` : "",
+          `</section>`,
+        ].join("");
+      })
+      .join("");
+    rows.push(
+      `<section style="box-sizing: border-box; display: flex; align-items: stretch; margin: 0 0 ${isLastRow ? "0" : "10px"} 0;">${cardsHtml}</section>`
+    );
+  }
+  return `<section style="box-sizing: border-box; margin: 20px 8px 24px 8px; font-family: ${FONT};">${rows.join("")}</section>`;
 }
 
 function trendList(block) {
   const items = block.items || [];
   const itemHtml = items
-    .map((item, index) => `
-  <section style="box-sizing: border-box; display: flex; gap: 12px; margin: 14px 0; font-family: ${FONT};">
-    <section style="box-sizing: border-box; width: 28px; height: 28px; border-radius: 50%; background-color: rgba(128, 128, 128, 0.08); text-align: center; line-height: 28px; font-size: 13px; font-weight: 700; opacity: 0.78; flex-shrink: 0;">${escapeHtml(item.num || index + 1)}</section>
-    <section style="box-sizing: border-box; flex: 1;">
-      <h3 style="margin: 0; padding: 0; font-size: 14px; line-height: 1.5; font-weight: 700; opacity: 0.9;">${escapeHtml(item.title)}</h3>
-      <p style="margin: 6px 0 0 0; padding: 0; font-size: 13px; line-height: 1.78; letter-spacing: 0.25px; opacity: 0.74; text-align: justify;">${inlineFormat(item.body || item.text)}</p>
-    </section>
-  </section>`)
+    .map((item, index) =>
+      [
+        `<section style="box-sizing: border-box; display: flex; margin: 14px 0; font-family: ${FONT};">`,
+        `<section style="box-sizing: border-box; width: 28px; height: 28px; margin-right: 12px; border-radius: 50%; background-color: rgba(128, 128, 128, 0.08); text-align: center; line-height: 28px; font-size: 13px; font-weight: 700; opacity: 0.78; flex-shrink: 0;">${escapeHtml(item.num || index + 1)}</section>`,
+        `<section style="box-sizing: border-box; flex: 1;">`,
+        `<h3 style="margin: 0; padding: 0; font-size: 14px; line-height: 1.5; font-weight: 700; opacity: 0.9;">${escapeHtml(item.title)}</h3>`,
+        `<p style="margin: 6px 0 0 0; padding: 0; font-size: 13px; line-height: 1.78; letter-spacing: 0.25px; opacity: 0.74; text-align: justify;">${inlineFormat(item.body || item.text)}</p>`,
+        `</section>`,
+        `</section>`,
+      ].join("")
+    )
     .join("");
-  return `
-<section style="box-sizing: border-box; margin: 22px 8px; padding: 4px 0 2px 0; font-family: ${FONT};">
-  ${block.title ? `<h2 style="margin: 0 0 12px 0; padding: 0; font-size: 15px; line-height: 1.45; font-weight: 700; opacity: 0.9;">${escapeHtml(block.title)}</h2>` : ""}
-${itemHtml}
-</section>`;
+  return [
+    `<section style="box-sizing: border-box; margin: 22px 8px; padding: 4px 0 2px 0; font-family: ${FONT};">`,
+    block.title ? `<h2 style="margin: 0 0 12px 0; padding: 0; font-size: 15px; line-height: 1.45; font-weight: 700; opacity: 0.9;">${escapeHtml(block.title)}</h2>` : "",
+    itemHtml,
+    `</section>`,
+  ].join("");
 }
 
 function detailPanels(block) {
@@ -273,34 +294,33 @@ ${cardsHtml}
 }
 
 function annotation(block) {
-  return `
-<section style="box-sizing: border-box; margin: 4px 8px 16px 8px; text-align: left; font-family: ${FONT};">
-  <p style="margin: 0; padding: 0; font-size: 12px; opacity: 0.5; line-height: 1.4; letter-spacing: 0.3px; text-align: justify;">${escapeHtml(block.text || block.body)}</p>
-</section>`;
+  const rawText = String(block.text || block.body || "");
+  const hasUrl = /https?:\/\/|doi:|10\.\d{4,9}\//i.test(rawText);
+  const align = hasUrl ? "left" : "justify";
+  return `<section style="box-sizing: border-box; margin: 6px 8px 18px 8px; text-align: left; font-family: ${FONT};"><p style="margin: 0; padding: 0; font-size: 12px; opacity: 0.52; line-height: 1.55; letter-spacing: 0.2px; text-align: ${align}; word-break: break-word; overflow-wrap: anywhere;">${escapeHtml(rawText)}</p></section>`;
 }
 
 function divider() {
-  return `
-<p><br></p>
-<section style="box-sizing: border-box; margin: 40px 8px; display: flex; align-items: center; justify-content: center;">
-  <section style="flex-grow: 1; height: 1px; background-color: rgba(128, 128, 128, 0.15); font-size: 0; line-height: 0;">&#8203;</section>
-  <section style="width: 3px; height: 3px; border-radius: 50%; background-color: rgba(128, 128, 128, 0.4); margin: 0 16px; flex-shrink: 0; font-size: 0; line-height: 0;">&#8203;</section>
-  <section style="flex-grow: 1; height: 1px; background-color: rgba(128, 128, 128, 0.15); font-size: 0; line-height: 0;">&#8203;</section>
-</section>
-<p><br></p>`;
+  return [
+    `<section style="box-sizing: border-box; margin: 32px 8px 24px 8px; display: flex; align-items: center; justify-content: center;">`,
+    `<section style="flex: 1; height: 1px; background-color: rgba(128, 128, 128, 0.15); overflow: hidden;"></section>`,
+    `<section style="width: 4px; height: 4px; border-radius: 50%; background-color: rgba(128, 128, 128, 0.38); margin: 0 14px; flex-shrink: 0; overflow: hidden;"></section>`,
+    `<section style="flex: 1; height: 1px; background-color: rgba(128, 128, 128, 0.15); overflow: hidden;"></section>`,
+    `</section>`,
+  ].join("");
 }
 
 function image(block) {
   const src = block.src || PLACEHOLDER_IMG;
   const alt = block.alt || "图片占位";
+  const bottomMargin = block.caption ? "8px" : "20px";
   const captionHtml = block.caption ? annotation({ text: block.caption }) : "";
-  return `
-<p><br></p>
-<section style="box-sizing: border-box; display: block; width: fit-content; max-width: 96%; margin: 24px auto; overflow: hidden; border-radius: 18px; border: 1px solid rgba(128, 128, 128, 0.15); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03); outline: none;">
-  <img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" style="display: block; width: 100%; height: auto; border: none; outline: none;" />
-</section>
-${captionHtml}
-<p><br></p>`;
+  return [
+    `<section style="box-sizing: border-box; display: block; width: fit-content; max-width: 96%; margin: 20px auto ${bottomMargin} auto; overflow: hidden; border-radius: 18px; border: 1px solid rgba(128, 128, 128, 0.15); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03); outline: none;">`,
+    `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" style="display: block; width: 100%; height: auto; border: none; outline: none;" />`,
+    `</section>`,
+    captionHtml,
+  ].join("");
 }
 
 function table(block) {
@@ -308,8 +328,23 @@ function table(block) {
   const rows = block.rows || [];
   const isWide = Boolean(block.scrollX || block.width);
   const tableWidth = block.width || "100%";
+  const colCount = headers.length || (rows[0] ? rows[0].length : 0);
+  const isCompact = colCount >= 3 && !isWide;
+  const cellPad = isCompact ? "11px 12px" : "12px 14px";
+  const headPad = isCompact ? "12px 12px" : "13px 14px";
+  const fontSize = isCompact ? "13px" : "14px";
+  const colWidths = Array.isArray(block.colWidths) ? block.colWidths : [];
+  const firstColShort =
+    colCount >= 2 &&
+    !isWide &&
+    [headers[0], ...rows.map((r) => r[0])].every((val) => String(val ?? "").length <= 7);
+
   const headerHtml = headers
-    .map((header) => `<th style="padding: 14px 16px; border-bottom: 1px solid rgba(128, 128, 128, 0.2); font-weight: 600; opacity: 0.9;">${escapeHtml(header)}</th>`)
+    .map((header, colIndex) => {
+      const widthCss = colWidths[colIndex] ? `width: ${escapeHtml(colWidths[colIndex])}; ` : "";
+      const nowrapCss = colIndex === 0 && firstColShort ? "white-space: nowrap; " : "";
+      return `<th style="padding: ${headPad}; border-top: none; border-left: none; border-right: none; border-bottom: 1px solid rgba(128, 128, 128, 0.2); font-weight: 600; opacity: 0.9; text-align: left; vertical-align: top; ${widthCss}${nowrapCss}">${escapeHtml(header)}</th>`;
+    })
     .join("");
   const rowHtml = rows
     .map((row, rowIndex) => {
@@ -317,22 +352,23 @@ function table(block) {
       const border = isLast ? "none" : "1px solid rgba(128, 128, 128, 0.1)";
       const cells = row
         .map((cell, cellIndex) => {
-          const weight = cellIndex === 0 ? "font-weight: 600;" : "";
-          return `<td style="padding: 12px 16px; border-bottom: ${border}; opacity: 0.82; ${weight}">${escapeHtml(cell)}</td>`;
+          const weight = cellIndex === 0 ? "font-weight: 600; " : "";
+          const widthCss = colWidths[cellIndex] ? `width: ${escapeHtml(colWidths[cellIndex])}; ` : "";
+          const nowrapCss = cellIndex === 0 && firstColShort ? "white-space: nowrap; " : "word-break: break-word; overflow-wrap: break-word; ";
+          return `<td style="padding: ${cellPad}; border-top: none; border-left: none; border-right: none; border-bottom: ${border}; opacity: 0.82; line-height: 1.6; vertical-align: top; ${weight}${widthCss}${nowrapCss}">${escapeHtml(cell)}</td>`;
         })
         .join("");
       return `<tr>${cells}</tr>`;
     })
     .join("");
-  return `
-<p><br></p>
-<section style="box-sizing: border-box; margin: 24px 8px; border-radius: 12px; border: 1px solid rgba(128, 128, 128, 0.15); overflow-x: ${isWide ? "auto" : "hidden"}; overflow-y: hidden; background-color: rgba(128, 128, 128, 0.02); font-family: ${FONT}; -webkit-overflow-scrolling: touch;">
-  <table style="width: ${escapeHtml(tableWidth)}; border-collapse: collapse; text-align: left; font-size: 14px; margin: 0; padding: 0;">
-    <thead><tr style="background-color: rgba(128, 128, 128, 0.06);">${headerHtml}</tr></thead>
-    <tbody>${rowHtml}</tbody>
-  </table>
-</section>
-<p><br></p>`;
+  return [
+    `<section style="box-sizing: border-box; margin: 14px 8px 16px 8px; border-radius: 12px; border: 1px solid rgba(128, 128, 128, 0.15); overflow-x: ${isWide ? "auto" : "hidden"}; overflow-y: hidden; background-color: rgba(128, 128, 128, 0.02); font-family: ${FONT}; -webkit-overflow-scrolling: touch;">`,
+    `<table style="width: ${escapeHtml(tableWidth)}; border-collapse: collapse; border-spacing: 0; text-align: left; font-size: ${fontSize}; margin: 0; padding: 0;">`,
+    `<thead><tr style="background-color: rgba(128, 128, 128, 0.06);">${headerHtml}</tr></thead>`,
+    `<tbody>${rowHtml}</tbody>`,
+    `</table>`,
+    `</section>`,
+  ].join("");
 }
 
 function timeline(block) {
@@ -341,32 +377,28 @@ function timeline(block) {
     .map((item, index) => {
       const isFirst = index === 0;
       const isLast = index === items.length - 1;
-      const topSpacer = isFirst ? `<section style="height: 6px; width: 1.5px; font-size: 0;">&#8203;</section>` : "";
+      const topSpacer = isFirst ? `<section style="height: 2px; width: 1.5px; overflow: hidden;"></section>` : "";
       const line = isLast
-        ? `<section style="height: 12px; width: 1.5px; font-size: 0;">&#8203;</section>`
-        : `<section style="flex-grow: 1; min-height: 28px; width: 1.5px; background-color: rgba(128, 128, 128, 0.12); margin-top: 8px; margin-bottom: 8px; border-radius: 1px; font-size: 0;">&#8203;</section>`;
-      return `
-  <section style="display: flex; margin-bottom: 0; align-items: stretch;">
-    <section style="width: 32px; display: flex; flex-direction: column; align-items: center; flex-shrink: 0;">
-      ${topSpacer}
-      <section style="width: 24px; height: 24px; border-radius: 50%; background-color: rgba(128, 128, 128, 0.05); border: 1px solid rgba(128, 128, 128, 0.2); display: flex; align-items: center; justify-content: center; z-index: 1; flex-shrink: 0;">
-        <span style="font-family: ${MONO}; font-size: 14px; font-weight: 600; opacity: 0.8; line-height: 1;">${index + 1}</span>
-      </section>
-      ${line}
-    </section>
-    <section style="margin-left: 16px; flex: 1; padding-top: 4px; padding-bottom: ${isLast ? "12px" : "24px"};">
-      <h3 style="margin: 0; padding: 0; font-size: 14px; font-weight: 600; opacity: 0.9; line-height: 1.4; letter-spacing: 0.5px;">${escapeHtml(item.title)}</h3>
-      <p style="margin: 6px 0 0 0; padding: 0; font-size: 14px; opacity: 0.65; line-height: 1.6; text-align: justify; letter-spacing: 0.3px;">${escapeHtml(item.body || item.text)}</p>
-    </section>
-  </section>`;
+        ? `<section style="height: 10px; width: 1.5px; overflow: hidden;"></section>`
+        : `<section style="flex-grow: 1; min-height: 24px; width: 1.5px; background-color: rgba(128, 128, 128, 0.14); margin-top: 6px; margin-bottom: 6px; border-radius: 1px; overflow: hidden;"></section>`;
+      return [
+        `<section style="display: flex; margin-bottom: 0; align-items: stretch;">`,
+        `<section style="width: 32px; display: flex; flex-direction: column; align-items: center; flex-shrink: 0;">`,
+        topSpacer,
+        `<section style="width: 24px; height: 24px; border-radius: 50%; background-color: rgba(128, 128, 128, 0.05); border: 1px solid rgba(128, 128, 128, 0.2); display: flex; align-items: center; justify-content: center; z-index: 1; flex-shrink: 0;">`,
+        `<span style="font-family: ${MONO}; font-size: 13px; font-weight: 600; opacity: 0.8; line-height: 1;">${index + 1}</span>`,
+        `</section>`,
+        line,
+        `</section>`,
+        `<section style="margin-left: 14px; flex: 1; padding-top: 2px; padding-bottom: ${isLast ? "10px" : "20px"};">`,
+        `<h3 style="margin: 0; padding: 0; font-size: 14px; font-weight: 600; opacity: 0.9; line-height: 1.45; letter-spacing: 0.3px;">${escapeHtml(item.title)}</h3>`,
+        `<p style="margin: 6px 0 0 0; padding: 0; font-size: 14px; opacity: 0.72; line-height: 1.7; text-align: justify; letter-spacing: 0.25px; word-break: break-word; overflow-wrap: break-word;">${inlineFormat(item.body || item.text)}</p>`,
+        `</section>`,
+        `</section>`,
+      ].join("");
     })
-    .join("\n");
-  return `
-<p><br></p>
-<section style="box-sizing: border-box; padding: 10px 0; margin-left: 8px; font-family: ${FONT};">
-${itemHtml}
-</section>
-<p><br></p>`;
+    .join("");
+  return `<section style="box-sizing: border-box; padding: 8px 0; margin: 14px 8px; font-family: ${FONT};">${itemHtml}</section>`;
 }
 
 function renderBlock(block, spec) {
@@ -400,7 +432,10 @@ function renderBlock(block, spec) {
 
 function renderArticle(spec) {
   const blocks = spec.blocks || [];
-  return blocks.map((block) => renderBlock(block, spec)).join("\n");
+  const raw = blocks.map((block) => renderBlock(block, spec)).join("");
+  return raw
+    .replace(/>\s*\n\s*</g, "><")
+    .replace(/(?:<p><br><\/p>\s*){2,}/g, "<p><br></p>");
 }
 
 function escapeTemplateLiteral(value) {

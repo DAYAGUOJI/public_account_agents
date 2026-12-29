@@ -107,7 +107,7 @@ node framework/wechat_article_builder.js framework/output/paper_article_spec.jso
 
 - `hero`：文首标题卡片。
 - `paragraph`：普通正文段落。
-- `sectionTitle`：报告型大章节标题，适合非论文风格的公众号长文。
+- `sectionTitle`：一级大章节标题（冰蓝半透明雕塑序号 `01 / 02 / 03` + `//` 标记 + `22px` 粗体主标题 + 蓝灰双色分割细线 + `13px` 章节导语），用于论文分享与深度报告的章节划分。
 - `subtitle`：带小圆点的小标题。
 - `card`：灰阶 Apple 风格内容卡片。
 - `insightCards`：连续重点卡片，用于提炼结论、痛点、建议。
@@ -123,6 +123,16 @@ node framework/wechat_article_builder.js framework/output/paper_article_spec.jso
 - `annotation`：12px 小字说明。
 - `divider`：分割线。
 - `rawHtml`：必要时插入已经确认安全的内联 HTML。
+
+### `sectionTitle` 章节小标题样式规范
+
+- **字体**：沿用全局 `FONT`（`-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif`）。
+- **外部容器**：开放式无底色结构，`margin: 26px 8px 18px 8px`、`line-height: 1.6`，有导语时 `padding: 2px 2px 14px 2px` 并带 `border-bottom: 1px solid rgba(128, 128, 128, 0.15)`。
+- **顶部序号行**：`margin: 0 0 2px 0`；左侧纯序号（如 `01`、`02`、`03`，自动从 `number`/`num`/`kicker` 提取并补零），`44px`、`line-height: 1.2`、`font-weight: 800`、`letter-spacing: -2px`、颜色 `rgba(10, 132, 255, 0.20)`；右侧 `//` 标记，`12px`、`line-height: 1.3`、`font-weight: 700`、`opacity: 0.20`。
+- **主标题 `h2`**：`22px`、`line-height: 1.35`、`font-weight: 800`、`letter-spacing: 0`、`opacity: 0.94`。
+- **双色分割线**：纯视觉空容器加 `overflow: hidden`（禁止含 `&#8203;` / `\u200B` 与 `font-size: 0; line-height: 0;`），左侧 `32px × 2px` 强调短线（`#0A84FF`，`border-radius: 1px`）衔接右侧 `flex: 1` 自适应 `1px` 细线（`rgba(128, 128, 128, 0.16)`）。
+- **章节导语 `summary`**：`13px`、`line-height: 1.74`、`letter-spacing: 0.25px`、`opacity: 0.62`、两端对齐。
+- **独立控制台注入脚本**：仓库根目录提供 [`section_title.js`](../section_title.js)，可在公众号编辑器浏览器 Console 直接运行复制单个章节标题组件。
 
 ## 质量门槛
 
